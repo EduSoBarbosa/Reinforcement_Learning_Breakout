@@ -39,21 +39,36 @@ class Ambiente:
     def episodio_avaliacao(env: gym.Env, agente) -> tuple[float, int, float]:
         """
         Cria um episódio no ambiente fornecido usando o agente fornecido.
+
         Retorna a recompensa total acumulada e o número de passos no episódio.
+        
         Este é um episódio de avaliação, então o agente não aprende durante este episódio.
         """
         state, _ = env.reset()
+
         done = False
+
         total_reward = 0.0
+
         steps = 0
+
         inicio = time.perf_counter()
+
         while not done:
+
             action = agente.escolher_acao(state)
-            state, reward, terminated, truncated, _ = env.step(action)
+
+            next_state, reward, terminated, truncated, _ = env.step(action)
+
+            state = next_state
+
             done = terminated or truncated
+
             total_reward += reward
             steps += 1
+        
         fim = time.perf_counter()
+
         tempo_total = fim - inicio
 
         return total_reward, steps, tempo_total
@@ -68,8 +83,11 @@ class Ambiente:
 
         for _ in range(num_episodios):
             reward, steps, tempo_total = self.episodio_avaliacao(env, agente)
+
             rewards_history.append(reward)
+
             steps_history.append(steps)
+
             tempo_history.append(tempo_total)
 
         print(f"Episódios: {num_episodios}")
